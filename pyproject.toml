@@ -3,7 +3,7 @@ requires = ["hatchling>=1.25"]
 build-backend = "hatchling.build"
 
 [project]
-name = "pyrule"
+name = "pyscoped-rules"
 version = "0.1.0"
 description = "Roles, permissions, entitlements, and limits for scoped SaaS authorization."
 readme = "README.md"
