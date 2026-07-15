@@ -1,6 +1,6 @@
 # pyrule Roadmap
 
-This roadmap keeps `pyrule` intentionally small: a production-grade authorization core for roles, permissions, subscription entitlements, and limits, plus enough documentation and packaging to make it usable without adopting a framework.
+This roadmap keeps `pyrule` intentionally small: a production-grade authorization core for roles, permissions, subscription entitlements, and limits, plus optional integration guidance for common host frameworks.
 
 ## Phase 1: Core Engine
 
@@ -100,49 +100,52 @@ Status: implemented.
   - keep the core framework-agnostic
   - do not introduce persistence or web-framework adapters into the core package
 
-## Phase 5: Packaging And Release Prep
+## Phase 5: Packaging And Release
 
-Goal: make the package publishable and easy to consume.
+Status: implemented.
 
-- Confirm package metadata in `pyproject.toml`.
-- Add license file.
-- Add changelog.
-- Add a minimal release checklist.
-- Add CI for supported Python versions.
-- Validate build output:
-
-```bash
-python3 -m build
-python3 -m twine check dist/*
-```
-
-- Decide whether YAML support remains optional as `pyrule[yaml]`.
-- Decide initial version target, likely `0.1.0`.
-
-## Phase 6: Publish And Cross-Link
-
-Goal: make the project available and position it clearly beside `pyscoped`.
-
-- Push repository to GitHub.
-- Publish package when ready.
-- Add documentation links from the `pyscoped` site when useful.
+- Package metadata is defined in `pyproject.toml`.
+- The package has been published.
+- A GitHub release exists.
+- YAML support remains optional through `pyrule[yaml]`.
 - Positioning language:
 
 > `pyscoped` isolates tenant and object context. `pyrule` evaluates roles, subscription entitlements, limits, and rules inside that context.
 
+## Phase 6: Framework Integration Examples
+
+Goal: show how applications can wire `pyrule` into common frameworks without coupling the runtime core to those frameworks.
+
+- Add a FastAPI example that demonstrates:
+  - constructing an `AuthorizationEngine`
+  - resolving actor and scope from request dependencies
+  - returning structured denial responses from `Decision`
+  - keeping database/session logic in the application layer
+- Add a Django example that demonstrates:
+  - view-level authorization checks
+  - mapping request user and tenant context into providers
+  - handling `PermissionDenied` or denied `Decision` results
+- Add a SQLAlchemy usage-provider example that demonstrates:
+  - counting current usage for a plan limit
+  - passing host-owned context into `usage_provider`
+  - avoiding any persistence dependency in `src/pyrule`
+
+## Phase 7: Subscription Integration Examples
+
+Goal: document how billing products map into `pyrule` plans without making billing a role-permission concern.
+
+- Add a Stripe mapping example for resolving subscription state into plan names.
+- Show how entitlements remain plan features and limits inside the matrix.
+- Document failure behavior for missing plans, inactive subscriptions, and unknown billing state.
+
 ## Later, Only If Needed
 
-These are useful but should not block the first usable release.
+These are useful but should not expand the core until there is clear demand.
 
 - CLI helpers:
   - `pyrule validate`
   - `pyrule explain`
   - `pyrule matrix`
-- Framework adapters:
-  - FastAPI dependency helper
-  - Django decorator or middleware helper
-  - SQLAlchemy usage-provider examples
-- Stripe adapter examples for mapping subscriptions to plan names.
 - Markdown matrix export for docs and admin review.
 - Typed schema objects for generated documentation.
 
@@ -153,3 +156,4 @@ These are useful but should not block the first usable release.
 - Return structured decisions instead of hiding denial context.
 - Keep billing entitlements separate from role permissions, but evaluate them in one check.
 - Avoid persistence, background jobs, and framework coupling in the core.
+- Keep framework adapters and examples outside `src/pyrule` unless the project intentionally adopts optional extras.
