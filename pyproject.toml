@@ -32,3 +32,7 @@ yaml = ["PyYAML>=6.0"]
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/pyrule"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py39"
