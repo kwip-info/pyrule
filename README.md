@@ -1,20 +1,20 @@
+[![KWIP · pyrule · Authorization decisions in Python](https://kwip.info/cards/pyrule.png?v=5690595a8c1e)](https://kwip.info/work/pyrule/)
+
 # pyrule
 
-`pyrule` is a framework-agnostic authorization core for SaaS products that need roles, permissions, subscription entitlements, usage limits, and conditional rules in one decision path.
+**Two people try to create a project. Both are denied. What should the application tell each one?**
 
-It is designed to answer one question:
+A viewer needs permission. An administrator whose team is already at its limit needs more capacity. `pyrule` evaluates roles, plan features, quotas and application rules in one call and returns a structured decision that explains the outcome.
 
-```python
-decision = engine.check(actor=user, action="project.create", scope=tenant)
-```
-
-The result is a structured `Decision`, not only a boolean, so application code can distinguish missing role permissions from upgrade prompts, quota failures, and rule denials.
+[Project notes on kwip.info](https://kwip.info/work/pyrule/) · [Trevor Ewert on LinkedIn](https://www.linkedin.com/in/trevor-ewert/) · [MIT license](LICENSE)
 
 ## Install
 
-From a checkout:
+Use Python 3.9 or newer. The distribution is named `pyscoped-rules` and the Python import is `pyrule`. From a fresh virtual environment, install from source.
 
 ```bash
+git clone https://github.com/kwip-info/pyrule.git
+cd pyrule
 python3 -m pip install -e .
 ```
 
@@ -26,8 +26,11 @@ python3 -m pip install -e ".[yaml]"
 
 ## Quick Start
 
+Run the block below in a Python session. These fictional providers look up roles by user and team. In a real application the host supplies trusted identity, membership, usage and plan data.
+
 ```python
-from pyrule import AuthorizationEngine, Matrix
+from types import SimpleNamespace
+from pyrule import AuthorizationEngine, DenialReason, Matrix
 
 matrix = Matrix.from_dict({
     "permissions": {
@@ -59,11 +62,14 @@ matrix = Matrix.from_dict({
     ],
 })
 
+tenant = SimpleNamespace(id="studio", plan="free", projects=3)
+memberships = {("alex", "studio"): ["viewer"], ("jo", "studio"): ["admin"]}
+
 engine = AuthorizationEngine(
     matrix=matrix,
-    role_provider=lambda actor, scope: ["admin"],
-    plan_provider=lambda scope: "pro",
-    usage_provider=lambda key, actor, scope, resource, context: 12,
+    role_provider=lambda actor, scope: memberships.get((actor, scope.id), []),
+    plan_provider=lambda scope: scope.plan,
+    usage_provider=lambda key, actor, scope, resource, context: scope.projects,
     predicates={
         "resource_in_scope": lambda actor, scope, resource, context: (
             resource is None or resource.tenant_id == scope.id
@@ -71,9 +77,16 @@ engine = AuthorizationEngine(
     },
 )
 
-decision = engine.check(user, "project.create", scope=tenant)
-assert decision.allowed
+viewer = engine.check("alex", "project.create", scope=tenant)
+admin = engine.check("jo", "project.create", scope=tenant)
+assert viewer.reason == DenialReason.MISSING_PERMISSION
+assert admin.reason == DenialReason.LIMIT_EXCEEDED
+
+tenant.projects = 2
+assert engine.check("jo", "project.create", scope=tenant).allowed
 ```
+
+The third check succeeds because the administrator has permission and the team has room for another project. The check reads usage. The host application remains responsible for reserving capacity and committing the change.
 
 ## Documentation
 
@@ -94,7 +107,7 @@ assert decision.allowed
 
 ## Runtime Dependencies
 
-The core package uses the Python standard library. YAML support is optional through `pyrule[yaml]`.
+The core package uses the Python standard library. YAML support is optional through the `yaml` extra.
 
 ## Testing
 
