@@ -6,7 +6,7 @@
 
 A viewer needs permission. An administrator whose team is already at its limit needs more capacity. `pyrule` evaluates roles, plan features, quotas and application rules in one call and returns a structured decision that explains the outcome.
 
-[Project notes on kwip.info](https://kwip.info/work/pyrule/) · [Trevor Ewert on LinkedIn](https://www.linkedin.com/in/trevor-ewert/) · [MIT license](LICENSE)
+[Python authorization with roles and usage limits](https://kwip.info/work/pyrule/) · [Trevor Ewert on LinkedIn](https://www.linkedin.com/in/trevor-ewert/) · [MIT license](LICENSE)
 
 ## Install
 
